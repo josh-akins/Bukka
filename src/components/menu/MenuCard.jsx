@@ -1,9 +1,21 @@
 import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
+import QuantitySelector from "../cart/QuantitySelector";
 import { categories } from "../../data/menu";
+import useCart from "../../hooks/useCart";
 
 export default function MenuCard({ item }) {
+  const {
+    items,
+    addItem,
+    increaseQuantity,
+    decreaseQuantity,
+    removeItem,
+  } = useCart();
   const isAvailable = item.available === true;
+  const cartItem = items.find((entry) => entry.mealId === item.id);
+  const quantity = cartItem?.quantity ?? 0;
+  const hasCartItem = quantity > 0;
   const categoryName =
     categories.find((category) => category.id === item.category)?.name ??
     item.category;
@@ -51,13 +63,41 @@ export default function MenuCard({ item }) {
           ₦{item.price.toLocaleString()}
         </span>
         {isAvailable ? (
-          <button
-            type="button"
-            className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#083324] px-4 text-white shadow-md transition-all duration-200 hover:bg-[#0c4a35] active:scale-95"
-          >
-            <span className="text-xs font-semibold">Order</span>
-            <Plus className="h-4 w-4" />
-          </button>
+          <div className="relative h-9 min-w-[7rem]">
+            <button
+              type="button"
+              onClick={() => addItem(item)}
+              tabIndex={hasCartItem ? -1 : 0}
+              aria-hidden={hasCartItem}
+              aria-label={`Add ${item.name} to cart`}
+              className={`absolute inset-0 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#083324] px-3 text-white shadow-md transition-all duration-200 hover:bg-[#0c4a35] active:scale-95 motion-reduce:transition-none motion-reduce:transform-none ${
+                hasCartItem
+                  ? "pointer-events-none -translate-x-2 opacity-0"
+                  : "translate-x-0 opacity-100"
+              }`}
+            >
+              <span className="text-xs font-semibold">Add</span>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div
+              aria-hidden={!hasCartItem}
+              className={`absolute inset-0 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none ${
+                hasCartItem
+                  ? "translate-x-0 opacity-100"
+                  : "pointer-events-none translate-x-2 opacity-0"
+              }`}
+            >
+              <QuantitySelector
+                mealName={item.name}
+                quantity={quantity}
+                onIncrease={() => increaseQuantity(item.id)}
+                onDecrease={() => decreaseQuantity(item.id)}
+                onRemove={() => removeItem(item.id)}
+                isInteractive={hasCartItem}
+              />
+            </div>
+          </div>
         ) : (
           <span className="rounded-full bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-500">
             Unavailable

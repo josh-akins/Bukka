@@ -1,13 +1,25 @@
 import { ArrowLeft, CheckCircle2, Clock3, Plus, XCircle } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import QuantitySelector from "../components/cart/QuantitySelector";
 import Container from "../components/SectionContainer";
 import { categories, menuItems } from "../data/menu";
+import useCart from "../hooks/useCart";
 
 const FALLBACK_IMAGE = "/images/smokeyJollofWithTurkey.png";
 
 export default function MealDetailsPage() {
   const { id } = useParams();
+  const {
+    items,
+    addItem,
+    increaseQuantity,
+    decreaseQuantity,
+    removeItem,
+  } = useCart();
   const meal = menuItems.find((item) => item.id === id);
+  const cartItem = items.find((entry) => entry.mealId === meal?.id);
+  const quantity = cartItem?.quantity ?? 0;
+  const hasCartItem = quantity > 0;
 
   if (!meal) {
     return (
@@ -109,13 +121,41 @@ export default function MealDetailsPage() {
                 </p>
 
                 {isAvailable ? (
-                  <button
-                    type="button"
-                    className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#083324] px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#0c4a35] sm:w-auto"
-                  >
-                    Order
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <div className="relative h-11 w-full shrink-0 sm:w-48">
+                    <button
+                      type="button"
+                      onClick={() => addItem(meal)}
+                      tabIndex={hasCartItem ? -1 : 0}
+                      aria-hidden={hasCartItem}
+                      aria-label={`Add ${meal.name} to cart`}
+                      className={`absolute inset-0 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#083324] px-6 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-[#0c4a35] motion-reduce:transition-none motion-reduce:transform-none ${
+                        hasCartItem
+                          ? "pointer-events-none translate-x-2 opacity-0"
+                          : "translate-x-0 opacity-100"
+                      }`}
+                    >
+                      Add to cart
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                    </button>
+
+                    <div
+                      aria-hidden={!hasCartItem}
+                      className={`absolute inset-0 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none ${
+                        hasCartItem
+                          ? "translate-x-0 opacity-100"
+                          : "pointer-events-none -translate-x-2 opacity-0"
+                      }`}
+                    >
+                      <QuantitySelector
+                        mealName={meal.name}
+                        quantity={quantity}
+                        onIncrease={() => increaseQuantity(meal.id)}
+                        onDecrease={() => decreaseQuantity(meal.id)}
+                        onRemove={() => removeItem(meal.id)}
+                        isInteractive={hasCartItem}
+                      />
+                    </div>
+                  </div>
                 ) : (
                   <span className="rounded-full bg-gray-100 px-5 py-3 text-sm font-semibold text-gray-500">
                     Ordering unavailable

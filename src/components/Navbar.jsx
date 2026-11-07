@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import SearchBar from "./SearchBar";
 import { ShoppingCartIcon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import useCart from "../hooks/useCart";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const { totalQuantity } = useCart();
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
@@ -87,7 +89,19 @@ export default function Navbar() {
           >
             Get Started
           </Link>
-          <ShoppingCartIcon className="w-5 h-5 text-emerald-500 shrink-0" />
+          <Link
+            to="/cart"
+            className="relative inline-flex rounded-full p-2 transition-colors hover:bg-emerald-50"
+            aria-label={`Cart contains ${totalQuantity} ${totalQuantity === 1 ? "item" : "items"}`}
+            title="View cart"
+          >
+            <ShoppingCartIcon className="w-5 h-5 text-emerald-500 shrink-0" />
+            {totalQuantity > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-800 px-1 text-[10px] font-bold text-white">
+                {totalQuantity > 99 ? "99+" : totalQuantity}
+              </span>
+            )}
+          </Link>
         </div>
       </div>
     </nav>

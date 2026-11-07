@@ -41,8 +41,10 @@ export default function MenuPage() {
 
   const searchQuery = searchParams.get("search") ?? "";
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const parsedMinPrice = minPrice === "" ? safePriceBounds.min : Number(minPrice);
-  const parsedMaxPrice = maxPrice === "" ? safePriceBounds.max : Number(maxPrice);
+  const parsedMinPrice =
+    minPrice === "" ? safePriceBounds.min : Number(minPrice);
+  const parsedMaxPrice =
+    maxPrice === "" ? safePriceBounds.max : Number(maxPrice);
   const priceRangeError =
     !Number.isFinite(parsedMinPrice) ||
     !Number.isFinite(parsedMaxPrice) ||
@@ -50,7 +52,9 @@ export default function MenuPage() {
 
   const filteredMenuItems = availableMenuItems.filter((item) => {
     const matchesSearch = normalizedQuery
-      ? `${item.name} ${item.description}`.toLowerCase().includes(normalizedQuery)
+      ? `${item.name} ${item.description}`
+          .toLowerCase()
+          .includes(normalizedQuery)
       : true;
     const matchesCategory =
       selectedCategory === ALL_CATEGORY || item.category === selectedCategory;
@@ -74,8 +78,7 @@ export default function MenuPage() {
   });
 
   const totalPages = Math.ceil(filteredMenuItems.length / PRODUCTS_PER_PAGE);
-  const activePage =
-    totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
+  const activePage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
   const firstVisibleIndex = (activePage - 1) * PRODUCTS_PER_PAGE;
   const visibleMenuItems = filteredMenuItems.slice(
     firstVisibleIndex,
@@ -86,7 +89,10 @@ export default function MenuPage() {
     firstVisibleIndex + PRODUCTS_PER_PAGE,
     filteredMenuItems.length,
   );
-  const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  );
   const hasPriceFilter =
     (minPrice !== "" && Number(minPrice) !== safePriceBounds.min) ||
     (maxPrice !== "" && Number(maxPrice) !== safePriceBounds.max);
@@ -143,7 +149,9 @@ export default function MenuPage() {
 
   const handleDayToggle = (day) => {
     setSelectedDays((days) =>
-      days.includes(day) ? days.filter((selectedDay) => selectedDay !== day) : [...days, day],
+      days.includes(day)
+        ? days.filter((selectedDay) => selectedDay !== day)
+        : [...days, day],
     );
     resetPage();
   };
@@ -277,8 +285,8 @@ export default function MenuPage() {
                   No meals match your filters
                 </h2>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-500">
-                  Try adjusting your search, price range, or selected filters
-                  to find something delicious.
+                  Try adjusting your search, price range, or selected filters to
+                  find something delicious.
                 </p>
                 {hasActiveFilters && (
                   <button
@@ -299,7 +307,9 @@ export default function MenuPage() {
               >
                 <button
                   type="button"
-                  onClick={() => setCurrentPage((page) => Math.max(page - 1, 1))}
+                  onClick={() =>
+                    setCurrentPage((page) => Math.max(page - 1, 1))
+                  }
                   disabled={activePage === 1}
                   aria-label="Go to previous page"
                   className="inline-flex h-10 items-center gap-1 rounded-full border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 transition-colors hover:border-emerald-200 hover:text-emerald-900 disabled:cursor-not-allowed disabled:opacity-40"
