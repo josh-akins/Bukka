@@ -1,11 +1,8 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { formatNaira } from "../../utils/currency";
 
 const FALLBACK_IMAGE = "/images/smokeyJollofWithTurkey.png";
-
-function formatNaira(value) {
-  return `₦${value.toLocaleString("en-NG")}`;
-}
 
 export default function CartItem({
   item,

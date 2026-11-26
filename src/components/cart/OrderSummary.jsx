@@ -1,6 +1,4 @@
-function formatNaira(value) {
-  return `${String.fromCodePoint(0x20a6)}${value.toLocaleString("en-NG")}`;
-}
+import { formatNaira } from "../../utils/currency";
 
 export default function OrderSummary({
   distinctMealCount,
@@ -13,9 +11,10 @@ export default function OrderSummary({
   actionNote = "Checkout and payment will be available in a future update.",
   onAction,
 }) {
-  const total = subtotal + (typeof deliveryFee === "number" ? deliveryFee : 0);
-  const deliveryLabel =
-    typeof deliveryFee === "number" ? formatNaira(deliveryFee) : "Pending";
+  const hasDeliveryFee = typeof deliveryFee === "number";
+  const total = hasDeliveryFee ? subtotal + deliveryFee : null;
+  const deliveryLabel = hasDeliveryFee ? formatNaira(deliveryFee) : "Pending";
+  const totalLabel = hasDeliveryFee ? formatNaira(total) : "Pending";
 
   return (
     <aside className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
@@ -42,7 +41,7 @@ export default function OrderSummary({
         )}
         <div className="flex items-center justify-between gap-4 border-t border-gray-100 pt-4 text-base font-bold text-gray-900">
           <dt>Total</dt>
-          <dd>{formatNaira(total)}</dd>
+          <dd>{totalLabel}</dd>
         </div>
       </dl>
 

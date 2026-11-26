@@ -1,4 +1,5 @@
 import { categories } from "../../data/menu";
+import { formatNaira } from "../../utils/currency";
 
 const AVAILABLE_DAYS = [
   "Monday",
@@ -9,8 +10,6 @@ const AVAILABLE_DAYS = [
   "Saturday",
   "Sunday",
 ];
-
-const formatNaira = (value) => `₦${Number(value).toLocaleString("en-NG")}`;
 
 export default function MenuFilters({
   selectedCategory,

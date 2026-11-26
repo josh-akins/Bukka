@@ -237,7 +237,7 @@ export const menuItems = [
     description: "Egusi soup served with pounded yam.",
     price: 4500,
     category: "soups",
-    image: "/images/egusi-pounded-yam.jpg",
+    image: "/images/egusi-soup.jpg",
     available: true,
   },
   {

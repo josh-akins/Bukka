@@ -1,6 +1,7 @@
 import {
   createCartItem,
   getAvailableMeal,
+  MAX_CART_QUANTITY,
   sanitizeCartItems,
 } from "../utils/cart";
 
@@ -44,7 +45,7 @@ export function cartReducer(state, action) {
         ? {
             ...state,
             items: state.items.map((item) =>
-              item.mealId === action.payload
+              item.mealId === action.payload && item.quantity < MAX_CART_QUANTITY
                 ? { ...item, quantity: item.quantity + 1 }
                 : item,
             ),

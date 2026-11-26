@@ -1,11 +1,12 @@
 import { ArrowLeft, ShoppingBag, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import CartItem from "../components/cart/CartItem";
 import OrderSummary from "../components/cart/OrderSummary";
 import Container from "../components/SectionContainer";
 import useCart from "../hooks/useCart";
 
 export default function CartPage() {
+  const navigate = useNavigate();
   const {
     items,
     removeItem,
@@ -93,6 +94,9 @@ export default function CartPage() {
                   distinctMealCount={distinctMealCount}
                   totalQuantity={totalQuantity}
                   subtotal={subtotal}
+                  actionDisabled={false}
+                  onAction={() => navigate("/checkout")}
+                  actionNote="Review your delivery details before placing your order."
                 />
               </div>
             </div>

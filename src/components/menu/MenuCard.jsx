@@ -1,8 +1,10 @@
-import { Plus } from "lucide-react";
+import { Heart, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import QuantitySelector from "../cart/QuantitySelector";
 import { categories } from "../../data/menu";
 import useCart from "../../hooks/useCart";
+import useWishlist from "../../hooks/useWishlist";
+import { formatNaira } from "../../utils/currency";
 
 export default function MenuCard({ item }) {
   const {
@@ -12,7 +14,9 @@ export default function MenuCard({ item }) {
     decreaseQuantity,
     removeItem,
   } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const isAvailable = item.available === true;
+  const isWishlisted = isInWishlist(item.id);
   const cartItem = items.find((entry) => entry.mealId === item.id);
   const quantity = cartItem?.quantity ?? 0;
   const hasCartItem = quantity > 0;
@@ -22,20 +26,47 @@ export default function MenuCard({ item }) {
 
   return (
     <article className="group relative flex w-full max-w-sm flex-col items-center rounded-t-[3rem] rounded-b-[2.5rem] border border-gray-100 bg-white/80 px-6 pb-6 pt-20 text-center shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
+      <button
+        type="button"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleWishlist(item);
+        }}
+        className={`absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border bg-white/95 shadow-sm transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none ${
+          isWishlisted
+            ? "border-rose-200 text-rose-600"
+            : "border-gray-200 text-gray-500 hover:text-rose-500"
+        }`}
+        aria-label={
+          isWishlisted
+            ? `Remove ${item.name} from wishlist`
+            : `Save ${item.name} to wishlist`
+        }
+        title={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
+      >
+        <Heart
+          className="h-5 w-5 transition-transform duration-200 group-active:scale-90"
+          fill={isWishlisted ? "currentColor" : "none"}
+          aria-hidden="true"
+        />
+      </button>
       <Link
         to={`/menu/${item.id}`}
         aria-label={`View ${item.name}`}
         className="flex w-full flex-col items-center"
       >
-        <div className="-mt-32 mb-3 flex h-48 w-48 items-center justify-center drop-shadow-2xl">
+        <div className="-mt-32 mb-3 flex h-48 w-48 items-center justify-center overflow-hidden rounded-2xl bg-gray-50 p-3 drop-shadow-2xl">
           <img
             src={item.image}
             alt={item.name}
+            loading="lazy"
+            decoding="async"
             onError={(event) => {
               event.currentTarget.onerror = null;
               event.currentTarget.src = "/images/smokeyJollofWithTurkey.png";
             }}
-            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3"
+            className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3"
           />
         </div>
 
@@ -60,7 +91,7 @@ export default function MenuCard({ item }) {
 
       <div className="mt-auto flex w-full items-center justify-between border-t border-gray-100/60 pt-2">
         <span className="text-lg font-extrabold text-gray-900">
-          ₦{item.price.toLocaleString()}
+          {formatNaira(item.price)}
         </span>
         {isAvailable ? (
           <div className="relative h-9 min-w-[7rem]">

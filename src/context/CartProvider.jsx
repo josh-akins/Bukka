@@ -3,6 +3,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
 } from "react";
 import { CartContext } from "./CartContext";
 import { cartReducer } from "./cartReducer";
@@ -25,14 +26,34 @@ export default function CartProvider({ children }) {
     undefined,
     createInitialCartState,
   );
+  const skipNextPersist = useRef(false);
 
   useEffect(() => {
+    if (skipNextPersist.current) {
+      skipNextPersist.current = false;
+      return;
+    }
+
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.items));
     } catch {
       // Persistence is best-effort when storage is unavailable.
     }
   }, [state.items]);
+
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (event.key !== CART_STORAGE_KEY && event.key !== null) {
+        return;
+      }
+
+      skipNextPersist.current = true;
+      dispatch({ type: "LOAD_CART", payload: readCartFromStorage() });
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   const addItem = useCallback(
     (meal) => dispatch({ type: "ADD_TO_CART", payload: meal }),

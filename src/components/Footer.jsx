@@ -11,36 +11,33 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           {/* Column 1: Brand & Bio */}
           <div className="space-y-4">
-            <button className="flex items-center w-auto rounded-full">
-              <img src="/images/secondarylogo.png" alt="logo" width={45} />
+            <Link to="/" className="flex items-center w-auto rounded-full">
+              <img
+                src="/images/secondarylogo-128.png"
+                alt="Bukka home"
+                width={45}
+                height={44}
+                decoding="async"
+              />
               <h1 className="block text-2xl text-white font-sans font-bold">
                 bukka
               </h1>
-            </button>
+            </Link>
             <p className="text-sm text-gray-400 leading-relaxed">
               Your ultimate destination for authentic flavors, cozy vibes, and
               memorable dining experiences. Good Food, Fast, and Always At
               Bukka.
             </p>
             <div className="flex space-x-4 pt-2">
-              <a
-                href="#"
-                className="text-gray-400 hover:text-white transition-colors"
-              >
+              <span className="text-gray-400" aria-hidden="true">
                 <BrandIcon icon={siFacebook} size={14} />
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 hover:text-white transition-colors"
-              >
+              </span>
+              <span className="text-gray-400" aria-hidden="true">
                 <BrandIcon icon={siInstagram} size={14} />
-              </a>
-              <a
-                href="#"
-                className="text-gray-400 hover:text-white transition-colors"
-              >
+              </span>
+              <span className="text-gray-400" aria-hidden="true">
                 <BrandIcon icon={siX} size={14} />
-              </a>
+              </span>
             </div>
           </div>
 
@@ -56,19 +53,19 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
+                <Link to="/book-a-table" className="hover:text-white transition-colors">
                   Book a Table
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
+                <Link to="/about" className="hover:text-white transition-colors">
                   About Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  Chef's Specials
-                </a>
+                <Link to="/chefs-specials" className="hover:text-white transition-colors">
+                  Chef&apos;s Specials
+                </Link>
               </li>
             </ul>
           </div>
@@ -80,24 +77,24 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#" className="hover:text-white transition-colors">
+                <Link to="/faqs" className="hover:text-white transition-colors">
                   FAQs
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
+                <Link to="/privacy-policy" className="hover:text-white transition-colors">
                   Privacy Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
+                <Link to="/terms-of-service" className="hover:text-white transition-colors">
                   Terms of Service
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
+                <Link to="/contact" className="hover:text-white transition-colors">
                   Contact Us
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

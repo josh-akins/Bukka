@@ -1,6 +1,7 @@
 import { menuItems } from "../data/menu";
 
 export const CART_STORAGE_KEY = "bukka_cart";
+export const MAX_CART_QUANTITY = 99;
 
 export function getAvailableMeal(mealId) {
   if (typeof mealId !== "string") {
@@ -38,11 +39,7 @@ export function sanitizeCartItems(value) {
     const isValidItem =
       item &&
       typeof item.mealId === "string" &&
-      typeof item.name === "string" &&
-      typeof item.image === "string" &&
-      Number.isFinite(item.unitPrice) &&
-      item.unitPrice >= 0 &&
-      Number.isInteger(item.quantity) &&
+      Number.isSafeInteger(item.quantity) &&
       item.quantity >= 1;
     const meal = isValidItem ? getAvailableMeal(item.mealId) : null;
 
@@ -51,12 +48,16 @@ export function sanitizeCartItems(value) {
     }
 
     const existingItem = validItems.get(item.mealId);
+    const nextQuantity = Math.min(
+      MAX_CART_QUANTITY,
+      (existingItem?.quantity ?? 0) + item.quantity,
+    );
     validItems.set(item.mealId, {
       mealId: meal.id,
-      name: item.name,
-      unitPrice: item.unitPrice,
-      image: item.image,
-      quantity: (existingItem?.quantity ?? 0) + item.quantity,
+      name: meal.name,
+      unitPrice: meal.price,
+      image: meal.image,
+      quantity: nextQuantity,
     });
   });
 
@@ -77,7 +78,14 @@ export function readCartFromStorage() {
 }
 
 export function getCartItemSubtotal(item) {
-  if (!item) {
+  if (
+    !item ||
+    !Number.isFinite(item.unitPrice) ||
+    item.unitPrice < 0 ||
+    !Number.isSafeInteger(item.quantity) ||
+    item.quantity < 1 ||
+    item.quantity > MAX_CART_QUANTITY
+  ) {
     return 0;
   }
 

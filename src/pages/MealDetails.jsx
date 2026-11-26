@@ -1,9 +1,18 @@
-import { ArrowLeft, CheckCircle2, Clock3, Plus, XCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock3,
+  Heart,
+  Plus,
+  XCircle,
+} from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import QuantitySelector from "../components/cart/QuantitySelector";
 import Container from "../components/SectionContainer";
 import { categories, menuItems } from "../data/menu";
 import useCart from "../hooks/useCart";
+import useWishlist from "../hooks/useWishlist";
+import { formatNaira } from "../utils/currency";
 
 const FALLBACK_IMAGE = "/images/smokeyJollofWithTurkey.png";
 
@@ -16,6 +25,7 @@ export default function MealDetailsPage() {
     decreaseQuantity,
     removeItem,
   } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
   const meal = menuItems.find((item) => item.id === id);
   const cartItem = items.find((entry) => entry.mealId === meal?.id);
   const quantity = cartItem?.quantity ?? 0;
@@ -53,6 +63,7 @@ export default function MealDetailsPage() {
     categories.find((category) => category.id === meal.category)?.name ??
     meal.category;
   const isAvailable = meal.available === true;
+  const isWishlisted = isInWishlist(meal.id);
 
   return (
     <section className="bg-gray-50 py-8 sm:py-10 md:py-14">
@@ -80,24 +91,47 @@ export default function MealDetailsPage() {
             </div>
 
             <div className="min-w-0">
-              <div className="mb-5 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-800">
-                  {categoryName}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                    isAvailable
-                      ? "bg-green-100 text-green-800"
-                      : "bg-gray-100 text-gray-600"
+              <div className="mb-5 flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-emerald-800">
+                    {categoryName}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                      isAvailable
+                        ? "bg-green-100 text-green-800"
+                        : "bg-gray-100 text-gray-600"
+                    }`}
+                  >
+                    {isAvailable ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {isAvailable ? "Available to order" : "Currently unavailable"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(meal)}
+                  className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2 motion-reduce:transition-none motion-reduce:transform-none ${
+                    isWishlisted
+                      ? "border-rose-200 bg-rose-50 text-rose-600"
+                      : "border-gray-200 bg-white text-gray-500 hover:text-rose-500"
                   }`}
+                  aria-label={
+                    isWishlisted
+                      ? `Remove ${meal.name} from wishlist`
+                      : `Save ${meal.name} to wishlist`
+                  }
+                  title={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
                 >
-                  {isAvailable ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  {isAvailable ? "Available to order" : "Currently unavailable"}
-                </span>
+                  <Heart
+                    className="h-5 w-5"
+                    fill={isWishlisted ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                </button>
               </div>
 
               <h1 className="text-2xl font-bold leading-tight text-emerald-950 md:text-4xl">
@@ -117,7 +151,7 @@ export default function MealDetailsPage() {
 
               <div className="mt-7 flex flex-col items-start gap-4 border-t border-gray-100 pt-5 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:pt-6">
                 <p className="whitespace-nowrap text-3xl font-extrabold text-gray-900 no-underline decoration-0">
-                  ₦{meal.price.toLocaleString("en-NG")}
+                  {formatNaira(meal.price)}
                 </p>
 
                 {isAvailable ? (

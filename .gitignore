@@ -18,6 +18,9 @@ dist-ssr
 
 coverage
 *.tsbuildinfo
+test-results
+playwright-report
+blob-report
 
 # Editor directories and files
 .vscode/*
